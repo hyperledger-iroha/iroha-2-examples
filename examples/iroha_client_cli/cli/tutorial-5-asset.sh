@@ -13,11 +13,11 @@ iroha_client_cli asset mint \
   # FIXME: Fixed-type quantity is not supported
   # --quantity=12.34
 
-iroha_client_cli asset list filter '{ Identifiable: { StartsWith: "time" } }'
+iroha_client_cli asset list filter '{ "Identifiable": { "StartsWith": "time" } }'
 
 iroha_client_cli asset burn \
   --account 'white_rabbit@looking_glass' \
   --asset 'time#looking_glass' \
   --quantity 7
 
-iroha_client_cli asset list filter '{ Identifiable: { StartsWith: "time" } }'
+iroha_client_cli asset list filter '{ "Identifiable": { "StartsWith": "time" } }'
