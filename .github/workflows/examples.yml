@@ -25,6 +25,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check Bash assertions with offline CLI fixtures
+        run: bash Bash/test_check_domain.sh
       - name: Install Rust
         run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy
       - name: Test the example runner
@@ -68,4 +70,5 @@ jobs:
       - name: Start a disposable network and run the ledger examples
         run: |
           (cd peer && python3 scripts/test_env.py setup 4)
+          PATH="$PWD/peer/target/debug:$PATH" bash Bash/check_domain.sh Rust/config.json wonderland
           python3 scripts/run_examples.py --group network
