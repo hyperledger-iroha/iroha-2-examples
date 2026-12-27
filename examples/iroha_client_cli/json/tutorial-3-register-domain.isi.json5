@@ -1,0 +1,10 @@
+[
+  {
+    Register: {
+      NewDomain: {
+        id: "looking_glass",
+        metadata: {}
+      }
+    }
+  }
+]
