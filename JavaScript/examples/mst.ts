@@ -14,7 +14,8 @@ import {
 } from '@iroha2/client'
 import { adapter as ws } from '@iroha2/client/web-socket/node'
 
-// Use the same local development peer and administrator as the Rust example.
+// The locked @iroha2/client 7.0.0 targets an Iroha 2 pre-RC20 peer (51d6876).
+// Use a fresh peer with the shared demo credentials. The Rust client targets pre-RC19.
 setCrypto(crypto)
 const config = JSON.parse(
   readFileSync(new URL('../../Rust/config.json', import.meta.url), 'utf8')
