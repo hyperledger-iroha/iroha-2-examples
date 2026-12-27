@@ -1,6 +1,6 @@
 //! Sign the transfer as the source account and check both balances.
 use eyre::Result;
-use iroha_client::client::Client;
+use iroha_client::client::{asset, Client};
 use iroha_config::{base::proxy::LoadFromDisk, client::ConfigurationProxy};
 use iroha_data_model::prelude::*;
 use std::str::FromStr;
@@ -23,17 +23,15 @@ fn mint_to_account(
     value: f64,
 ) -> Result<()> {
     let asset_id = AssetId::new(asset_definition_id.clone(), account_id.clone());
-    let mint: InstructionBox =
-        MintBox::new(value.try_to_value()?, IdBox::AssetId(asset_id.clone())).into();
+    let mint: InstructionBox = MintBox::new(value.try_to_value()?, IdBox::AssetId(asset_id)).into();
     client.submit_blocking(mint)?;
     Ok(())
 }
 
-fn print_asset(client: &Client, asset_id: &AssetId) -> Result<()> {
-    let asset: Asset = client.request(iroha_data_model::query::asset::model::FindAssetById {
-        id: asset_id.clone().into(),
-    })?;
-    println!("Asset data: {:?}", asset);
+fn check_balance(client: &Client, asset_id: &AssetId, expected: f64) -> Result<()> {
+    let asset: Asset = client.request(asset::by_id(asset_id.clone()))?;
+    assert_eq!(asset.value(), &AssetValue::Fixed(expected.try_into()?));
+    println!("Asset data: {asset:?}");
     Ok(())
 }
 
@@ -72,15 +70,17 @@ fn main() -> Result<()> {
 
     // Mint to accounts and print asset
     mint_to_account(&client, &time_definition_id, &user_account_id, 12.34)?;
-    print_asset(
+    check_balance(
         &client,
         &AssetId::new(time_definition_id.clone(), user_account_id.clone()),
+        12.34,
     )?;
 
     mint_to_account(&client, &time_definition_id, &user2_account_id, 12.34)?;
-    print_asset(
+    check_balance(
         &client,
         &AssetId::new(time_definition_id.clone(), user2_account_id.clone()),
+        12.34,
     )?;
 
     // Transfer asset between accounts
@@ -93,8 +93,8 @@ fn main() -> Result<()> {
     );
     println!("Preparing to transfer 1 time from user to user2...");
     sender.submit_blocking(transfer)?;
-    print_asset(&client, &asset_id_from)?;
-    print_asset(&client, &asset_id_to)?;
+    check_balance(&client, &asset_id_from, 11.34)?;
+    check_balance(&client, &asset_id_to, 13.34)?;
 
     Ok(())
 }
