@@ -1,11 +1,10 @@
+//! Register a domain and verify it with a query.
+
 use eyre::Result;
 use iroha_client::client::Client;
 use iroha_data_model::prelude::*;
 
 use iroha_2_examples::load_client;
-
-// TODO: move to prelude?
-use iroha_data_model::query::domain::model::FindAllDomains;
 
 fn main() -> Result<()> {
     let client: Client = load_client("./config.json")?;
@@ -21,7 +20,7 @@ fn main() -> Result<()> {
     let domains = client
         .request(FindAllDomains)?
         .collect::<Result<Vec<_>, _>>()?;
-    assert!(domains.iter().find(|x| x.id == looking_glass).is_some());
+    assert!(domains.iter().any(|x| x.id() == &looking_glass));
 
     Ok(())
 }

@@ -1,3 +1,5 @@
+//! Register an account and look it up by ID.
+
 use eyre::{Error, WrapErr};
 use iroha_config::client::Configuration;
 use std::fs::File;
@@ -45,16 +47,18 @@ fn account_registration_test(config: &Configuration) -> Result<(), Error> {
     use iroha_client::client::Client;
     use iroha_data_model::{
         metadata::UnlimitedMetadata,
-        prelude::{Account, AccountId, InstructionBox, RegisterBox},
+        prelude::{Account, AccountId, Domain, Identifiable, InstructionBox, RegisterBox},
     };
     // #endregion register_account_crates
 
     // Create an Iroha client
-    let iroha_client: Client = Client::new(&config)?;
+    let iroha_client: Client = Client::new(config)?;
+
+    iroha_client.submit_blocking(RegisterBox::new(Domain::new("account_demo".parse()?)))?;
 
     // #region register_account_create
     // Create an AccountId instance by providing the account and domain name
-    let account_id: AccountId = "white_rabbit@looking_glass"
+    let account_id: AccountId = "white_rabbit@account_demo"
         .parse()
         .expect("Valid, because the string contains no whitespace, has a single '@' character and is not empty after");
     // #endregion register_account_create
@@ -64,7 +68,7 @@ fn account_registration_test(config: &Configuration) -> Result<(), Error> {
 
     // #region register_account_generate
     // Generate a new account
-    let create_account = RegisterBox::new(Account::new(account_id, [public_key]));
+    let create_account = RegisterBox::new(Account::new(account_id.clone(), [public_key]));
     // #endregion register_account_generate
 
     // #region register_account_prepare_tx
@@ -77,7 +81,9 @@ fn account_registration_test(config: &Configuration) -> Result<(), Error> {
 
     // #region register_account_submit_tx
     // Submit a prepared account registration transaction
-    iroha_client.submit_transaction(&tx)?;
+    iroha_client.submit_transaction_blocking(&tx)?;
+    let stored = iroha_client.request(iroha_client::client::account::by_id(account_id.clone()))?;
+    assert_eq!(stored.id(), &account_id);
     // #endregion register_account_submit_tx
 
     // Finish the test successfully

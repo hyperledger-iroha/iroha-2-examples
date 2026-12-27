@@ -1,3 +1,5 @@
+//! Load the local JSON client configuration.
+
 use eyre::{Error, WrapErr};
 use iroha_config::client::Configuration;
 use std::fs::File;
@@ -32,7 +34,7 @@ fn json_config_client_test(config: &Configuration) -> Result<(), Error> {
     use iroha_client::client::Client;
 
     // Initialise a client with a provided config
-    let _current_client: Client = Client::new(&config)?;
+    let _current_client: Client = Client::new(config)?;
 
     Ok(())
 }

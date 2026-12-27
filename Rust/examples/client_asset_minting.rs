@@ -1,3 +1,5 @@
+//! Mint quantities with both long and short asset IDs.
+
 use eyre::{Error, WrapErr};
 use iroha_config::client::Configuration;
 use std::fs::File;
@@ -32,6 +34,7 @@ fn asset_minting_test(config: &Configuration) -> Result<(), Error> {
     use std::str::FromStr;
 
     use iroha_client::client::Client;
+    use iroha_data_model::prelude::{AssetDefinition, AssetValue, RegisterBox};
     use iroha_data_model::{
         prelude::{AccountId, AssetDefinitionId, AssetId, MintBox, ToValue},
         IdBox,
@@ -39,14 +42,18 @@ fn asset_minting_test(config: &Configuration) -> Result<(), Error> {
     // #endregion mint_asset_crates
 
     // Create an Iroha client
-    let iroha_client: Client = Client::new(&config)?;
+    let iroha_client: Client = Client::new(config)?;
 
     // Define the instances of an Asset and Account
     // #region mint_asset_define_asset_account
-    let roses = AssetDefinitionId::from_str("rose#wonderland")
+    let roses = AssetDefinitionId::from_str("mint_rose#wonderland")
         .expect("Valid, because the string contains no whitespace, has a single '#' character and is not empty after");
     let alice: AccountId = "alice@wonderland".parse()
         .expect("Valid, because the string contains no whitespace, has a single '@' character and is not empty after");
+
+    // Provision this example's own definition on a fresh network.
+    iroha_client.submit_blocking(RegisterBox::new(AssetDefinition::quantity(roses.clone())))?;
+    let asset_id = AssetId::new(roses.clone(), alice.clone());
     // #endregion mint_asset_define_asset_account
 
     // Mint the Asset instance
@@ -59,7 +66,7 @@ fn asset_minting_test(config: &Configuration) -> Result<(), Error> {
 
     // #region mint_asset_submit_tx
     iroha_client
-        .submit(mint_roses)
+        .submit_blocking(mint_roses)
         .wrap_err("Failed to submit transaction")?;
     // #endregion mint_asset_submit_tx
 
@@ -67,20 +74,20 @@ fn asset_minting_test(config: &Configuration) -> Result<(), Error> {
     // Mint the Asset instance (alternate syntax).
     // The syntax is `asset_name#asset_domain#account_name@account_domain`,
     // or `roses.to_string() + "#" + alice.to_string()`.
-    // The `##` is a short-hand for the rose `which belongs to the same domain as the account
-    // to which it belongs to.
+    // The `##` is a short-hand for an asset in the same domain as its owner.
     let mint_roses_alt = MintBox::new(
         10_u32.to_value(),
-        IdBox::AssetId("rose##alice@wonderland".parse()?),
+        IdBox::AssetId("mint_rose##alice@wonderland".parse()?),
     );
     // #endregion mint_asset_mint_alt
 
     // #region mint_asset_submit_tx_alt
     iroha_client
-        .submit(mint_roses_alt)
+        .submit_blocking(mint_roses_alt)
         .wrap_err("Failed to submit transaction")?;
     // #endregion mint_asset_submit_tx_alt
 
-    // Finish the test successfully
+    let asset = iroha_client.request(iroha_client::client::asset::by_id(asset_id))?;
+    assert_eq!(asset.value(), &AssetValue::Quantity(52));
     Ok(())
 }

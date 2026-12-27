@@ -1,3 +1,5 @@
+//! Register an asset definition and check the minted balance.
+
 use eyre::{Error, WrapErr};
 use iroha_config::client::Configuration;
 use iroha_data_model::TryToValue;
@@ -35,16 +37,19 @@ fn asset_registration_test(config: &Configuration) -> Result<(), Error> {
 
     use iroha_client::client::Client;
     use iroha_data_model::prelude::{
-        AccountId, AssetDefinition, AssetDefinitionId, AssetId, IdBox, MintBox, RegisterBox,
+        AccountId, AssetDefinition, AssetDefinitionId, AssetId, AssetValue, Domain, IdBox, MintBox,
+        RegisterBox,
     };
     // #endregion register_asset_crates
 
     // Create an Iroha client
-    let iroha_client: Client = Client::new(&config)?;
+    let iroha_client: Client = Client::new(config)?;
+
+    iroha_client.submit_blocking(RegisterBox::new(Domain::new("asset_demo".parse()?)))?;
 
     // #region register_asset_create_asset
     // Create an asset
-    let asset_def_id = AssetDefinitionId::from_str("time#looking_glass")
+    let asset_def_id = AssetDefinitionId::from_str("time#asset_demo")
         .expect("Valid, because the string contains no whitespace, has a single '#' character and is not empty after");
     // #endregion register_asset_create_asset
 
@@ -54,23 +59,23 @@ fn asset_registration_test(config: &Configuration) -> Result<(), Error> {
         RegisterBox::new(AssetDefinition::fixed(asset_def_id.clone()).mintable_once());
 
     // Submit a registration time
-    iroha_client.submit(register_time)?;
+    iroha_client.submit_blocking(register_time)?;
     // #endregion register_asset_init_submit
 
-    // Create an account using the previously defined asset
-    let account_id: AccountId = "white_rabbit@looking_glass"
+    // Use the account from the packaged client configuration
+    let account_id: AccountId = "alice@wonderland"
         .parse()
         .expect("Valid, because the string contains no whitespace, has a single '@' character and is not empty after");
 
     // #region register_asset_mint_submit
     // Create a MintBox using a previous asset and account
-    let mint = MintBox::new(
-        12.34_f64.try_to_value()?,
-        IdBox::AssetId(AssetId::new(asset_def_id, account_id)),
-    );
+    let asset_id = AssetId::new(asset_def_id, account_id);
+    let mint = MintBox::new(12.34_f64.try_to_value()?, IdBox::AssetId(asset_id.clone()));
 
     // Submit a minting transaction
-    iroha_client.submit_all([mint])?;
+    iroha_client.submit_blocking(mint)?;
+    let stored = iroha_client.request(iroha_client::client::asset::by_id(asset_id))?;
+    assert_eq!(stored.value(), &AssetValue::Fixed(12.34_f64.try_into()?));
     // #endregion register_asset_mint_submit
 
     // Finish the test successfully
