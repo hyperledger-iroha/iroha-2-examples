@@ -1,13 +1,31 @@
-use eyre::Result;
-use iroha_client::client::Client;
-use iroha_config::client::ConfigurationProxy;
-use iroha_config_base::proxy::LoadFromDisk;
+//! Shared client setup for the Iroha 2 examples.
+
 use std::path::Path;
 
-// FIXME: this should be a part of the client out of the box
+use eyre::Result;
+use iroha_client::client::Client;
+use iroha_config::{base::proxy::LoadFromDisk, client::ConfigurationProxy};
+
+/// Load the example account and validate its configuration before constructing the client.
+///
+/// # Errors
+/// Returns an error if the config cannot be built or the key pair is inconsistent.
 pub fn load_client(path: impl AsRef<Path>) -> Result<Client> {
-    let mut config = ConfigurationProxy::from_path(path.as_ref().clone());
-    config.finish()?;
-    let config = config.build()?;
+    let config = ConfigurationProxy::from_path(path.as_ref()).build()?;
     Client::new(&config)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn example_config_loads() {
+        load_client("config.json").expect("packaged client config");
+    }
+
+    #[test]
+    fn missing_config_fails() {
+        assert!(load_client("nonexistent/config.json").is_err());
+    }
 }

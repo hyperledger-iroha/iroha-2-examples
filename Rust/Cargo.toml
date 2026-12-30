@@ -13,18 +13,26 @@ license = "Apache-2.0"
 keywords = ["blockchain", "crypto", "iroha", "ledger"]
 categories = ["cryptography::cryptocurrencies"]
 
+[features]
+# The stress program boots its own nodes and requires a full peer checkout.
+stress = ["dep:iroha", "dep:iroha_genesis", "dep:test_network", "dep:tokio"]
+
+[[example]]
+name = "million_accounts_genesis"
+required-features = ["stress"]
+
 [dependencies]
-iroha = { "git" = "https://github.com/hyperledger/iroha.git", branch = "iroha2-dev" }
-iroha_crypto = { "git" = "https://github.com/hyperledger/iroha.git", branch = "iroha2-dev" }
-iroha_client = { "git" = "https://github.com/hyperledger/iroha.git", branch = "iroha2-dev" }
-iroha_config = { "git" = "https://github.com/hyperledger/iroha.git", branch = "iroha2-dev" }
-iroha_data_model = { "git" = "https://github.com/hyperledger/iroha.git", branch = "iroha2-dev" }
-iroha_genesis = { "git" = "https://github.com/hyperledger/iroha.git", branch = "iroha2-dev" }
-test_network = { "git" = "https://github.com/hyperledger/iroha.git", branch = "iroha2-dev" }
+iroha = { optional = true, "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha_crypto = { "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha_client = { "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha_config = { "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha_data_model = { "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha_genesis = { optional = true, "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+test_network = { optional = true, "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
 
 eyre = "0.6.8"
 
 serde = { version = "1.0.151", default-features = false }
 serde_json = { version = "1.0.91", default-features = false }
 
-tokio = "1.23.0"
+tokio = { version = "1.23.0", optional = true }

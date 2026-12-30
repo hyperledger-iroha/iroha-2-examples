@@ -1,8 +1,9 @@
+//! Create a domain and register an account in it.
+
 use eyre::Result;
 use iroha_2_examples::load_client;
 use iroha_client::client::Client;
 use iroha_data_model::prelude::*;
-use iroha_data_model::query::account::model::FindAllAccounts;
 
 // This function imitates the user sharing a public key.
 // It generates a new public key for a new account.
@@ -15,14 +16,10 @@ fn get_key_from_white_rabbit() -> Result<PublicKey> {
 fn main() -> Result<()> {
     let client: Client = load_client("./config.json")?;
 
+    client.submit_blocking(RegisterBox::new(Domain::new("tutorial_accounts".parse()?)))?;
+
     // Create an AccountId instance by providing the account and domain name
-    let account_id: AccountId = "white_rabbit@looking_glass".parse().expect(
-        // TODO: do we need it here?
-        r#"
-          Valid, because the string contains no whitespace,
-          has a single '@' character and is not empty after
-        "#,
-    );
+    let account_id: AccountId = "white_rabbit@tutorial_accounts".parse()?;
 
     // Use a public key that was shared by the white_rabbit.
     let public_key = get_key_from_white_rabbit()?;
@@ -34,7 +31,7 @@ fn main() -> Result<()> {
     let accounts = client
         .request(FindAllAccounts)?
         .collect::<Result<Vec<_>, _>>()?;
-    assert!(accounts.iter().find(|x| x.id == account_id).is_some());
+    assert!(accounts.iter().any(|x| x.id() == &account_id));
 
     Ok(())
 }
