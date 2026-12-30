@@ -34,10 +34,18 @@ cargo build --locked --bin iroha --bin iroha_client_cli --bin kagami
 python3 scripts/test_env.py setup 4
 ```
 
-The setup command starts four peers and waits for genesis. The examples use
-the first peer on loopback ports 8080 and 8180. Run the examples in the same
-environment. From the examples repository root, run the entire network group
-or choose a subset.
+The setup command starts four peers. At this revision it waits for a second
+block that never comes, so after 20 seconds it reports that the genesis block
+wasn't created and exits with status 2. The peers keep running. Check that the
+first peer has the genesis block, which it reports as `1`.
+
+```sh
+curl http://127.0.0.1:8180/status/blocks
+```
+
+The examples use the first peer on loopback ports 8080 and 8180. Run them in
+the same environment. From the examples repository root, run the entire network
+group or choose a subset.
 
 ```sh
 python3 scripts/run_examples.py --group network

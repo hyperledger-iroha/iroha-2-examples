@@ -67,8 +67,40 @@ jobs:
       - name: Build the matching Iroha 2 network tools
         working-directory: peer
         run: cargo build --locked --bin iroha --bin iroha_client_cli --bin kagami
-      - name: Start a disposable network and run the ledger examples
+      - name: Start a disposable network
         run: |
-          (cd peer && python3 scripts/test_env.py setup 4)
+          # At this revision genesis is a single block, but the setup script
+          # waits for a second one. It then exits with status 2 and leaves its
+          # peers running, so check here that every peer has the genesis block.
+          (cd peer && python3 scripts/test_env.py setup 4) || [ "$?" -eq 2 ]
+          while true; do
+            ready=0
+            heights=""
+            for port in 8180 8181 8182 8183; do
+              blocks=$(curl -fsS --max-time 5 "http://127.0.0.1:$port/status/blocks" || echo 0)
+              heights="$heights $blocks"
+              if [ "$blocks" -ge 1 ]; then ready=$((ready + 1)); fi
+            done
+            if [ "$ready" -eq 4 ]; then
+              echo "All four peers have the genesis block after $SECONDS seconds"
+              break
+            fi
+            if [ "$SECONDS" -ge 120 ]; then
+              echo "::error::Only $ready of 4 peers have the genesis block (heights:$heights)"
+              exit 1
+            fi
+            sleep 1
+          done
+      - name: Run the ledger examples
+        run: |
           PATH="$PWD/peer/target/debug:$PATH" bash Bash/check_domain.sh Rust/config.json wonderland
           python3 scripts/run_examples.py --group network
+      - name: Show the peer logs after a failure
+        if: failure()
+        run: |
+          for log in peer/test/peers/iroha?/.log; do
+            [ -f "$log" ] || continue
+            echo "::group::$log"
+            grep -vE " (TRACE|DEBUG) " "$log" | cut -c1-600 | tail -n 60 || true
+            echo "::endgroup::"
+          done
