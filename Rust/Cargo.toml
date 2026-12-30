@@ -22,13 +22,13 @@ name = "million_accounts_genesis"
 required-features = ["stress"]
 
 [dependencies]
-iroha = { optional = true, "git" = "https://github.com/hyperledger/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
-iroha_crypto = { "git" = "https://github.com/hyperledger/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
-iroha_client = { "git" = "https://github.com/hyperledger/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
-iroha_config = { "git" = "https://github.com/hyperledger/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
-iroha_data_model = { "git" = "https://github.com/hyperledger/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
-iroha_genesis = { optional = true, "git" = "https://github.com/hyperledger/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
-test_network = { optional = true, "git" = "https://github.com/hyperledger/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha = { optional = true, "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha_crypto = { "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha_client = { "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha_config = { "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha_data_model = { "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+iroha_genesis = { optional = true, "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
+test_network = { optional = true, "git" = "https://github.com/hyperledger-iroha/iroha.git", rev = "d11139603b884aeae6fdf967dc49d11e063b5154" }
 
 eyre = "0.6.8"
 
